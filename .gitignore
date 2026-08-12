@@ -1,0 +1,8 @@
+.env
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+supabase/.temp/
+setup_db.py
+supabase_schema_safe.sql

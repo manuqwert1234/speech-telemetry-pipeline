@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Speech Telemetry</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <header>
+            <h1>Speech Telemetry Pipeline</h1>
+            <div class="status">
+                <span class="indicator active"></span>
+                Realtime Connected
+            </div>
+        </header>
+
+        <main>
+            <div class="metrics-grid">
+                <!-- System Health Tile -->
+                <div class="card chart-card">
+                    <h2>System Health: Network Latency (Last Hour)</h2>
+                    <div class="chart-container">
+                        <canvas id="latencyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="side-panel">
+                    <!-- Data Quality Monitor -->
+                    <div class="card dq-card">
+                        <h2>Data Quality Monitor</h2>
+                        <div class="dq-metric">
+                            <span id="dlqCount">0</span>
+                            <p>Records in Dead Letter Queue (24h)</p>
+                        </div>
+                    </div>
+
+                    <!-- Agent Leaderboard -->
+                    <div class="card leaderboard-card">
+                        <h2>Agent Leaderboard</h2>
+                        <table id="leaderboard">
+                            <thead>
+                                <tr>
+                                    <th>Agent ID</th>
+                                    <th>Sentiment</th>
+                                    <th>p95 Latency</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
