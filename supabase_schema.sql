@@ -1,5 +1,5 @@
 -- Dimension Table
-CREATE TABLE dim_agents (
+CREATE TABLE IF NOT EXISTS dim_agents (
     agent_id VARCHAR(50) PRIMARY KEY,
     name VARCHAR(100),
     region VARCHAR(50),
@@ -16,7 +16,7 @@ INSERT INTO dim_agents (agent_id, name, region, baseline_latency_tier) VALUES
 ON CONFLICT (agent_id) DO NOTHING;
 
 -- Fact Table
-CREATE TABLE fact_telemetry (
+CREATE TABLE IF NOT EXISTS fact_telemetry (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     agent_id VARCHAR(50) REFERENCES dim_agents(agent_id),
     call_timestamp TIMESTAMPTZ,
@@ -28,18 +28,18 @@ CREATE TABLE fact_telemetry (
 );
 
 -- Enable Realtime for the frontend
-alter publication supabase_realtime add table fact_telemetry;
+ALTER PUBLICATION supabase_realtime ADD TABLE fact_telemetry;
 
 -- Quarantine Table (Dead Letter Queue)
-CREATE TABLE dead_letter_queue (
+CREATE TABLE IF NOT EXISTS dead_letter_queue (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     raw_payload JSONB,
-    error_reason TEXT,
+    error_message TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- Materialized View
-CREATE MATERIALIZED VIEW mv_agent_performance AS
+-- View for Agent Performance Aggregations (Auto-updates dynamically without staleness)
+CREATE OR REPLACE VIEW mv_agent_performance AS
 SELECT 
     agent_id,
     COUNT(*) as total_calls,
@@ -48,6 +48,3 @@ SELECT
     AVG(sentiment_score) as avg_sentiment_score
 FROM fact_telemetry
 GROUP BY agent_id;
-
--- Create an index to make refreshing faster
-CREATE UNIQUE INDEX idx_mv_agent_performance_agent_id ON mv_agent_performance (agent_id);

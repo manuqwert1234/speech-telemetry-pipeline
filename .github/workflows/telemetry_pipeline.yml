@@ -23,6 +23,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
+      - name: Start Edge Telemetry REST API
+        run: |
+          python api_server.py &
+          sleep 2
+          
       - name: Run ETL Pipeline
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
