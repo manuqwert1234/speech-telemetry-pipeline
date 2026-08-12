@@ -8,18 +8,20 @@ import ssl
 ssl_context = ssl._create_unverified_context()
 from data_generator import generate_batch
 
-# Load from .env manually (no python-dotenv)
-SUPABASE_URL = ""
-SUPABASE_KEY = ""
-try:
-    with open('.env', 'r') as f:
-        for line in f:
-            if line.startswith('SUPABASE_URL='):
-                SUPABASE_URL = line.split('=', 1)[1].strip().strip('"')
-            elif line.startswith('SUPABASE_KEY='):
-                SUPABASE_KEY = line.split('=', 1)[1].strip().strip('"')
-except FileNotFoundError:
-    pass
+# Load environment variables (from system environment or .env file)
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
+
+if not SUPABASE_URL or not SUPABASE_KEY:
+    try:
+        with open('.env', 'r') as f:
+            for line in f:
+                if line.startswith('SUPABASE_URL=') and not SUPABASE_URL:
+                    SUPABASE_URL = line.split('=', 1)[1].strip().strip('"')
+                elif line.startswith('SUPABASE_KEY=') and not SUPABASE_KEY:
+                    SUPABASE_KEY = line.split('=', 1)[1].strip().strip('"')
+    except FileNotFoundError:
+        pass
 
 headers = {
     "apikey": SUPABASE_KEY,
@@ -42,14 +44,21 @@ def validate_payload(payload):
     return payload
 
 def insert_to_supabase(table, data, on_conflict=None):
-    if not SUPABASE_URL:
-        print("No Supabase URL configured.")
+    if not SUPABASE_URL or not SUPABASE_KEY:
+        print("No Supabase URL or Key configured.")
         return
         
+    req_headers = {
+        "apikey": SUPABASE_KEY,
+        "Authorization": f"Bearer {SUPABASE_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates"
+    }
+
     url = f"{SUPABASE_URL}/rest/v1/{table}"
     if on_conflict:
         url += f"?on_conflict={on_conflict}"
-    req = urllib.request.Request(url, data=json.dumps(data).encode('utf-8'), headers=headers, method='POST')
+    req = urllib.request.Request(url, data=json.dumps(data).encode('utf-8'), headers=req_headers, method='POST')
     try:
         urllib.request.urlopen(req, context=ssl_context)
     except urllib.error.HTTPError as e:
